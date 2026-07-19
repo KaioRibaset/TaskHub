@@ -1,0 +1,204 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Editar Tarefa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <link rel="stylesheet" href="{% static 'lista_de_tarefa/css/create_tarefa.css' %}">
+</head>
+
+<body>
+
+<div class="container container-form">
+
+    <div class="card-form">
+
+        <div class="card-header">
+
+            <h1>Editar Tarefa</h1>
+
+            <p>
+                Atualize as informações da tarefa.
+            </p>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Título
+                    </label>
+
+                    <input
+                        type="text"
+                        name="titulo"
+                        class="form-control"
+                        value="{{ tarefa.titulo }}"
+                        required>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Descrição
+                    </label>
+
+                    <textarea
+                        name="descricao"
+                        class="form-control"
+                        rows="4"
+                        required>{{ tarefa.descricao }}</textarea>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-lg-4 col-md-6 col-12 mb-3">
+
+                        <label class="form-label">
+                            Categoria
+                        </label>
+
+                        <input
+                            type="text"
+                            name="categoria"
+                            class="form-control"
+                            value="{{ tarefa.categoria }}"
+                            required>
+
+                    </div>
+
+                    <div class="col-lg-4 col-md-6 col-12 mb-3">
+
+                        <label class="form-label">
+                            Prioridade
+                        </label>
+
+                        <select
+                            name="prioridade"
+                            class="form-select">
+
+                            <option value="alta"
+                                {% if tarefa.prioridade == "alta" %}selected{% endif %}>
+                                 Alta
+                            </option>
+
+                            <option value="media"
+                                {% if tarefa.prioridade == "media" %}selected{% endif %}>
+                                 Média
+                            </option>
+
+                            <option value="baixa"
+                                {% if tarefa.prioridade == "baixa" %}selected{% endif %}>
+                                 Baixa
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-4 col-md-12 col-12 mb-3">
+
+                        <label class="form-label">
+                            Data de Vencimento
+                        </label>
+
+                        <input
+                            type="text"
+                            name="data_de_vencimento"
+                            class="form-control"
+                            value="{{ tarefa.data_de_vencimento|date:'Y-m-d' }}"
+                            required>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Status
+                    </label>
+
+                    <select
+                        name="status"
+                        class="form-select">
+
+                        <option value="false"
+                            {% if not tarefa.status %}selected{% endif %}>
+                             EM ANDAMENTO
+                        </option>
+
+                        <option value="true"
+                            {% if tarefa.status %}selected{% endif %}>
+                             CONCLUÍDO
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="d-grid gap-3">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary-custom">
+
+                         Salvar Alterações
+
+                    </button>
+
+                    <a
+                        href="{% url 'index_tarefa' %}"
+                        class="btn btn-outline-custom">
+
+                        Cancelar
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+<script>
+
+flatpickr("input[name='data_de_vencimento']", {
+    dateFormat: "Y-m-d",   // enviado ao Django
+    altInput: true,
+    altFormat: "d/m/Y",    // mostrado ao usuário
+    locale: "pt",
+    minDate: "today"
+});
+
+</script>
+
+</body>
+
+</html>

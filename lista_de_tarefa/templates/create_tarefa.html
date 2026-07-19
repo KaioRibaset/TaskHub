@@ -1,0 +1,160 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Tarefas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{% static 'lista_de_tarefa/css/create_tarefa.css' %}">
+</head>
+
+<body>
+    <div class="container container-form">
+
+        <div class="card-form">
+
+            <div class="card-header">
+
+                <h1>Nova Tarefa</h1>
+
+                <p>Preencha os dados abaixo para cadastrar uma nova atividade.</p>
+
+            </div>
+
+            <div class="card-body">
+
+                {% if erro %}
+                <div class="alert alert-danger">
+                    {{ erro }}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="section-title">
+                        Informações da tarefa
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Título
+                        </label>
+
+                        <input type="text" class="form-control" name="titulo" placeholder="Ex.: Estudar">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Descrição
+                        </label>
+
+                        <textarea class="form-control" name="descricao" placeholder="Descreva a tarefa..."></textarea>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-lg-6 col-md-6 col-12 mb-3">
+
+                            <div class="col-md-4">
+                                Categoria
+                            </div>
+
+                            <input type="text" class="form-control" name="categoria">
+
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-12 mb-3">
+
+                            <label class="form-label">
+                                Prioridade
+                            </label>
+
+                            <select class="form-select" name="prioridade" required>
+
+                                <option value="">Selecione</option>
+
+                                <option value="alta">
+                                    Alta
+                                </option>
+
+                                <option value="media">
+                                    Média
+                                </option>
+
+                                <option value="baixa">
+                                    Baixa
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <div class="col-md-4">
+                            Data de vencimento
+                        </div>
+
+                        <input type="text" name="data_de_vencimento" class="form-control" value="{{ hoje }}">
+
+                    </div>
+
+                    <div class="d-grid gap-3">
+
+                        <button class="btn btn-primary-custom">
+
+                            Salvar tarefa
+
+                        </button>
+
+                        <a href="{% url 'index_tarefa' %}" class="btn btn-outline-custom">
+
+                            Voltar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script>
+
+        flatpickr("input[name='data_de_vencimento']", {
+            defaultDate: "{{ hoje }}",
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            locale: "pt"
+        });
+
+    </script>
+
+
+</body>
+
+</html>

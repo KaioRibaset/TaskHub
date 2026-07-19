@@ -1,0 +1,595 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lista de Tarefas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'lista_de_tarefa/css/index_tarefa.css' %}">
+
+</head>
+
+<body>
+
+    <!-- Token CSRF utilizado pelo JavaScript -->
+    <form style="display:none;">
+        {% csrf_token %}
+    </form>
+
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+
+                <h3>TaskHub</h3>
+
+                <span>
+                    Seja bem-vindo ao TaskHub
+                </span>
+
+            </div>
+
+            <nav>
+
+                <a href="{% url 'index_tarefa' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'index_tarefa' %}active{% endif %}">
+
+                    📋 Tarefas
+
+                </a>
+
+                <a href="{% url 'calendario' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'calendario' %}active{% endif %}">
+
+                    📅 Calendário
+
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <main class="content">
+
+            <div class="container-fluid py-4">
+
+                <!-- Cabeçalho -->
+                <div class="page-header">
+
+                    <div>
+
+                        <h2>
+                            Lista de Tarefas
+                        </h2>
+
+                        <p>
+                            Gerencie todas as suas tarefas em um único lugar.
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <a href="{% url 'create_tarefa' %}" class="btn btn-primary">
+
+                            Nova Tarefa
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- Filtros -->
+                <div class="card filtro-card mb-4">
+
+                    <div class="card-body">
+
+                        <form id="formFiltro" method="GET" action="{% url 'index_tarefa' %}" autocomplete="off">
+
+                            <div class="row g-3 align-items-center">
+
+                                <div class="col-xl-4 col-lg-4 col-md-12">
+
+                                    <input type="text" name="titulo" id="pesquisaTitulo" class="form-control"
+                                        placeholder="Pesquisar por título..." value="{{ titulo_filtro }}"
+                                        autocomplete="off">
+
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-4">
+
+                                    <select name="categoria" class="form-select filtro-select">
+
+                                        <option value="">
+                                            Todas as categorias
+                                        </option>
+
+                                        {% for categoria in categorias %}
+
+                                        <option value="{{ categoria }}" {% if categoria_filtro == categoria %}selected{% endif %}>
+
+                                            {{ categoria }}
+
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-4">
+
+                                    <select name="prioridade" class="form-select filtro-select">
+
+                                        <option value="">
+                                            Prioridade
+                                        </option>
+
+                                        <option value="alta" {% if prioridade_filtro == "alta" %}selected{% endif %}>
+
+                                            Alta
+
+                                        </option>
+
+                                        <option value="media" {% if prioridade_filtro == "media" %}selected{% endif %}>
+
+                                            Média
+
+                                        </option>
+
+                                        <option value="baixa" {% if prioridade_filtro == "baixa" %}selected{% endif %}>
+
+                                            Baixa
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-4">
+
+                                    <select name="status" class="form-select filtro-select">
+
+                                        <option value="">
+                                            Todos os status
+                                        </option>
+
+                                        <option value="false" {% if status_filtro == "false" %}selected{% endif %}>
+
+                                            Em andamento
+
+                                        </option>
+
+                                        <option value="true" {% if status_filtro == "true" %}selected{% endif %}>
+
+                                            Concluído
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-12">
+
+                                    <a href="{% url 'index_tarefa' %}"
+                                        class="btn btn-outline-danger w-100">
+
+                                        Limpar filtros
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- Tabela -->
+                <div class="card shadow-sm border-0">
+
+                    <div class="card-body">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>
+                                            Título
+                                        </th>
+
+                                        <th>
+                                            Categoria
+                                        </th>
+
+                                        <th>
+                                            Prioridade
+                                        </th>
+
+                                        <th>
+                                            Data
+                                        </th>
+
+                                        <th>
+                                            Status
+                                        </th>
+
+                                        <th class="text-center">
+                                            Ações
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for tarefa in lista_de_tarefas %}
+
+                                    <tr>
+
+                                        <td>
+
+                                            <strong>
+                                                {{ tarefa.titulo }}
+                                            </strong>
+
+                                        </td>
+
+                                        <td>
+                                            {{ tarefa.categoria }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if tarefa.prioridade == "alta" %}
+
+                                            <span class="badge prioridade-alta">
+                                                Alta
+                                            </span>
+
+                                            {% elif tarefa.prioridade == "media" %}
+
+                                            <span class="badge prioridade-media">
+                                                Média
+                                            </span>
+
+                                            {% else %}
+
+                                            <span class="badge prioridade-baixa">
+                                                Baixa
+                                            </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            {{ tarefa.data_de_vencimento|date:"d/m/Y" }}
+                                        </td>
+
+                                        <td>
+
+                                            <select class="form-select form-select-sm status-select"
+                                                data-id="{{ tarefa.id }}">
+
+                                                <option value="false" {% if not tarefa.status %}selected{% endif %}>
+
+                                                    EM ANDAMENTO
+
+                                                </option>
+
+                                                <option value="true" {% if tarefa.status %}selected{% endif %}>
+
+                                                    CONCLUÍDO
+
+                                                </option>
+
+                                            </select>
+
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            <div class="btn-group">
+
+                                                <button type="button" class="btn btn-view btn-sm visualizar"
+                                                    data-id="{{ tarefa.id }}">
+
+                                                    Visualizar
+
+                                                </button>
+
+                                                <a href="{% url 'update_tarefa' tarefa.id %}"
+                                                    class="btn btn-edit btn-sm">
+
+                                                    Editar
+
+                                                </a>
+
+                                                <button type="button" class="btn btn-delete btn-sm btn-excluir"
+                                                    data-id="{{ tarefa.id }}" data-titulo="{{ tarefa.titulo }}">
+
+                                                    Excluir
+
+                                                </button>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                    {% empty %}
+
+                                    <tr>
+
+                                        <td colspan="6" class="text-center py-5">
+
+                                            Nenhuma tarefa encontrada.
+
+                                        </td>
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Modal de visualização -->
+    <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="modalVisualizarTitulo" aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h4 class="modal-title" id="modalVisualizarTitulo">
+
+                        Detalhes da Tarefa
+
+                    </h4>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="fw-bold mb-2">
+                            Título
+                        </label>
+
+                        <p id="tituloModal" class="form-control">
+                        </p>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="fw-bold mb-2">
+                            Descrição
+                        </label>
+
+                        <p id="descricaoModal" class="form-control" style="min-height:150px;">
+                        </p>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="fw-bold mb-2">
+                            Status
+                        </label>
+
+                        <p id="statusModal" class="form-control">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Fechar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal de exclusão -->
+    <div class="modal fade" id="modalExcluir" tabindex="-1" aria-labelledby="modalExcluirTitulo" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header border-0">
+
+                    <h5 class="modal-title text-danger" id="modalExcluirTitulo">
+
+                        Confirmar exclusão
+
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body text-center">
+
+                    <div class="mb-3">
+
+                        <div class="icone-excluir">
+                            🗑️
+                        </div>
+
+                    </div>
+
+                    <h5>
+                        Tem certeza?
+                    </h5>
+
+                    <p>
+
+                        Você deseja excluir a tarefa
+
+                        <strong id="nomeTarefa"></strong>?
+
+                    </p>
+
+                    <p class="text-danger">
+
+                        Esta ação não poderá ser desfeita.
+
+                    </p>
+
+                </div>
+
+                <div class="modal-footer border-0">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <a id="btnConfirmarExcluir" class="btn btn-danger">
+
+                        Sim, excluir
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Filtros -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const formFiltro = document.getElementById("formFiltro");
+            const pesquisa = document.getElementById("pesquisaTitulo");
+            const selects = document.querySelectorAll("#formFiltro .filtro-select");
+
+            let timerPesquisa;
+
+            function aplicarFiltros() {
+
+                const dadosFormulario = new FormData(formFiltro);
+                const parametros = new URLSearchParams();
+
+                dadosFormulario.forEach(function (valor, chave) {
+
+                    if (valor.trim() !== "") {
+                        parametros.set(chave, valor);
+                    }
+
+                });
+
+                sessionStorage.setItem("manterFocoPesquisa", "true");
+
+                const url = parametros.toString()
+                    ? `${formFiltro.action}?${parametros.toString()}`
+                    : formFiltro.action;
+
+                window.location.replace(url);
+            }
+
+            selects.forEach(function (select) {
+
+                select.addEventListener("change", function () {
+                    aplicarFiltros();
+                });
+
+            });
+
+            pesquisa.addEventListener("input", function () {
+
+                clearTimeout(timerPesquisa);
+
+                timerPesquisa = setTimeout(function () {
+                    aplicarFiltros();
+                }, 700);
+
+            });
+
+            if (sessionStorage.getItem("manterFocoPesquisa") === "true") {
+
+                pesquisa.focus();
+
+                const tamanhoTexto = pesquisa.value.length;
+
+                pesquisa.setSelectionRange(
+                    tamanhoTexto,
+                    tamanhoTexto
+                );
+
+                sessionStorage.removeItem("manterFocoPesquisa");
+            }
+
+        });
+
+    </script>
+
+    <script src="{% static 'lista_de_tarefa/js/modal.js' %}"></script>
+
+    <script src="{% static 'lista_de_tarefa/js/status.js' %}"></script>
+
+</body>
+
+</html>
